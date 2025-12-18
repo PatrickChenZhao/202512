@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaxMate</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <main class="page">
+      <section class="card" aria-label="Tax calculator card">
+        <!-- Left panel -->
+        <aside class="brand">
+          <div class="brand-inner">
+            <h1 class="brand-title">TaxMate</h1>
+            <p class="brand-subtitle">The free and friendly online tax calculator<br> <br>你好</p>
+          </div>
+          <div class="brand-decor">
+            <div class="blob"></div>
+            <div class="dot"></div>
+          </div>
+        </aside>
+
+        <!-- Right panel -->
+        <section class="content">
+          <h2 class="title">Calculate your tax</h2>
+
+          <form id="taxForm" class="form" novalidate>
+            <div class="field">
+              <label for="country">Select your country of residence</label>
+              <div class="select-wrap">
+                <select id="country" name="country">
+                  <option value="">— Select —</option>
+                  <option value="NZ" selected>New Zealand</option>
+                  <option value="CN">China</option>
+                </select>
+              </div>
+              <p class="error" data-error-for="country"></p>
+            </div>
+
+            <div class="field" id="jobsWrap">
+              <label for="jobs">How many jobs do you have?</label>
+              <div class="select-wrap">
+                <select id="jobs" name="jobs">
+                  <option value="">— Select —</option>
+                  <option value="one" selected>One job</option>
+                  <option value="twoPlus">Two or more jobs</option>
+                </select>
+              </div>
+              <p class="error" data-error-for="jobs"></p>
+            </div>
+
+            <!-- One-job income -->
+            <div class="field" id="incomeOneWrap">
+              <label for="incomeOne">Enter your total taxable income for the income year</label>
+
+              <div class="money">
+                <span class="money-prefix">$</span>
+                <input
+                  id="incomeOne"
+                  name="incomeOne"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  placeholder="Amount"
+                />
+              </div>
+
+              <p class="helper">Tip: You can type 1000000 or 1,000,000</p>
+              <p class="error" data-error-for="incomeOne"></p>
+            </div>
+
+            <!-- Two+ jobs income -->
+            <div class="two-jobs" id="incomeTwoWrap" hidden>
+              <div class="field">
+                <label for="incomePrimary">Enter your income from your primary job</label>
+                <div class="money">
+                  <span class="money-prefix">$</span>
+                  <input
+                    id="incomePrimary"
+                    name="incomePrimary"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    placeholder="Amount"
+                  />
+                </div>
+                <p class="helper">Tip: You can type 52000 or 52,000</p>
+                <p class="error" data-error-for="incomePrimary"></p>
+              </div>
+
+              <div class="field">
+                <label for="incomeSecondary">Enter your income from your secondary job</label>
+                <div class="money">
+                  <span class="money-prefix">$</span>
+                  <input
+                    id="incomeSecondary"
+                    name="incomeSecondary"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    placeholder="Amount"
+                  />
+                </div>
+                <p class="helper">Tip: You can type 12000 or 12,000</p>
+                <p class="error" data-error-for="incomeSecondary"></p>
+              </div>
+            </div>
+
+            <!-- China fields -->
+            <div id="chinaFields" hidden>
+              <div class="field" id="cnIncomeWrap">
+                <label for="cnIncome">Enter your total taxable income for the income year</label>
+                <div class="money">
+                  <span class="money-prefix">￥</span>
+                  <input
+                    id="cnIncome"
+                    name="cnIncome"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    placeholder="Amount"
+                  />
+                </div>
+                <p class="helper">Tip: You can type 1000000 or 1,000,000</p>
+                <p class="error" data-error-for="cnIncome"></p>
+              </div>
+
+              <div class="field" id="cnDeductionFlagWrap">
+                <label for="cnHasDeduction">Do you have special deductions?</label>
+                <div class="select-wrap">
+                  <select id="cnHasDeduction" name="cnHasDeduction">
+                    <option value="" selected>— Select —</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                </div>
+                <p class="error" data-error-for="cnHasDeduction"></p>
+              </div>
+
+              <div class="field" id="cnMonthlyDeductionWrap" hidden>
+                <label for="cnMonthlyDeduction">Monthly deduction amount</label>
+                <div class="money">
+                  <span class="money-prefix">￥</span>
+                  <input
+                    id="cnMonthlyDeduction"
+                    name="cnMonthlyDeduction"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    placeholder="Amount"
+                  />
+                  <span class="money-suffix">×12</span>
+                </div>
+                <p class="helper">Includes items like social insurance & housing fund / special deductions (converted to annual automatically).</p>
+                <p class="error" data-error-for="cnMonthlyDeduction"></p>
+              </div>
+            </div>
+
+            <button class="btn" type="submit">Calculate</button>
+          </form>
+
+          <section id="result" class="result" aria-live="polite" hidden>
+            <div class="result-header">
+              <h3 class="result-title">Results</h3>
+              <span class="pill" id="rModePill">One job</span>
+            </div>
+
+            <!-- Income summary -->
+            <div class="panel" id="incomePanel">
+              <div class="panel-title">Income summary</div>
+
+              <div class="rows">
+                <div class="row" id="rowPrimary" hidden>
+                  <div class="k">Primary income</div>
+                  <div class="v" id="rPrimaryIncome">$0</div>
+                </div>
+
+                <div class="row" id="rowSecondary" hidden>
+                  <div class="k">Secondary income</div>
+                  <div class="v" id="rSecondaryIncome">$0</div>
+                </div>
+
+                <div class="row" id="rowChinaGross" hidden>
+                  <div class="k">Annual income</div>
+                  <div class="v" id="rChinaGross">￥0</div>
+                </div>
+
+                <div class="row" id="rowChinaDeduction" hidden>
+                  <div class="k">Annual deductions</div>
+                  <div class="v" id="rChinaDeduction">￥0</div>
+                </div>
+
+                <div class="row" id="rowChinaTaxable" hidden>
+                  <div class="k">Taxable income (after deductions)</div>
+                  <div class="v" id="rChinaTaxable">￥0</div>
+                </div>
+
+                <div class="row" id="rowTotalIncome">
+                  <div class="k">Total taxable income</div>
+                  <div class="v" id="rIncome">$0</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tax summary -->
+            <div class="panel" id="taxPanel">
+              <div class="panel-title">Tax summary</div>
+
+              <div class="rows">
+                <div class="row" id="rowPrimaryTax" hidden>
+                  <div class="k">Tax on primary income (M)</div>
+                  <div class="v" id="rPrimaryTax">$0</div>
+                </div>
+
+                <div class="row" id="rowSecondaryTax" hidden>
+                  <div class="k">
+                    Tax on secondary income
+                    <span class="subpill" id="rSecondaryCode">S</span>
+                    <span class="muted" id="rSecondaryRateText">(17.5%)</span>
+                  </div>
+                  <div class="v" id="rSecondaryTax">$0</div>
+                </div>
+
+                <div class="row">
+                  <div class="k">Total income tax</div>
+                  <div class="v strong" id="rTax">$0</div>
+                </div>
+
+                <div class="row">
+                  <div class="k">Effective tax rate</div>
+                  <div class="v" id="rRate">0%</div>
+                </div>
+
+                <div class="row">
+                  <div class="k">After-tax income</div>
+                  <div class="v" id="rNet">$0</div>
+                </div>
+              </div>
+            </div>
+
+            <details class="breakdown">
+              <summary>Show breakdown</summary>
+              <div class="breakdown-split">
+                <div class="breakdown-col">
+                  <div class="breakdown-heading">Primary (M) breakdown</div>
+                  <div id="rBreakdownPrimary" class="breakdown-body"></div>
+                </div>
+                <div class="breakdown-col" id="breakdownSecondaryCol" hidden>
+                  <div class="breakdown-heading">Secondary breakdown</div>
+                  <div id="rBreakdownSecondary" class="breakdown-body"></div>
+                </div>
+              </div>
+            </details>
+
+            <p class="note" id="rNote">
+              Note: This shows income tax logic (and secondary tax code rules). It does not include ACC earners’ levy, KiwiSaver, student loan, or tax credits.
+            </p>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
